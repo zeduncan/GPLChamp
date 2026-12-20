@@ -1,14 +1,19 @@
 using GPLChamp.Import;
 
-if (args.Length != 1)
+Console.WriteLine("GPLChamp - Import d'un export HTML Grand Prix Legends");
+Console.WriteLine();
+Console.Write("Chemin du fichier export HTML : ");
+
+var inputPath = Console.ReadLine()?.Trim().Trim('"');
+
+if (string.IsNullOrWhiteSpace(inputPath))
 {
-    Console.WriteLine("GPLChamp - Import d'un export HTML Grand Prix Legends");
-    Console.WriteLine();
-    Console.WriteLine("Usage : GPLChamp <fichier-course.html>");
+    Console.Error.WriteLine("Aucun fichier indiqué.");
+    Environment.ExitCode = 1;
     return;
 }
 
-var filePath = Path.GetFullPath(args[0]);
+var filePath = Path.GetFullPath(inputPath, Environment.CurrentDirectory);
 
 if (!File.Exists(filePath))
 {
@@ -21,6 +26,7 @@ try
 {
     var race = new GplRaceImporter().Import(filePath);
 
+    Console.WriteLine();
     Console.WriteLine($"Circuit       : {race.TrackName}");
     Console.WriteLine($"Session       : {race.SessionName}");
     Console.WriteLine($"Date          : {race.RaceDate?.ToString("dd/MM/yyyy") ?? "inconnue"}");
