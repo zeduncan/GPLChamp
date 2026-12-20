@@ -1,1 +1,55 @@
-﻿Console.WriteLine("Hello, World!");
+using GPLChamp.Import;
+
+if (args.Length != 1)
+{
+    Console.WriteLine("GPLChamp - Import d'un export HTML Grand Prix Legends");
+    Console.WriteLine();
+    Console.WriteLine("Usage : GPLChamp <fichier-course.html>");
+    return;
+}
+
+var filePath = Path.GetFullPath(args[0]);
+
+if (!File.Exists(filePath))
+{
+    Console.Error.WriteLine($"Fichier introuvable : {filePath}");
+    Environment.ExitCode = 1;
+    return;
+}
+
+try
+{
+    var race = new GplRaceImporter().Import(filePath);
+
+    Console.WriteLine($"Circuit       : {race.TrackName}");
+    Console.WriteLine($"Session       : {race.SessionName}");
+    Console.WriteLine($"Date          : {race.RaceDate?.ToString("dd/MM/yyyy") ?? "inconnue"}");
+    Console.WriteLine($"Pilote joueur : {race.PlayerName ?? "inconnu"}");
+    Console.WriteLine($"Course        : {race.RaceLength ?? "non renseignée"}");
+    Console.WriteLine($"Participants  : {race.Results.Count}");
+    Console.WriteLine();
+
+    Console.WriteLine("Classement officiel");
+    Console.WriteLine("-------------------");
+
+    foreach (var result in race.Results)
+    {
+        Console.WriteLine(
+            $"{result.Position,2}. #{result.CarNumber,-3} {result.DriverName,-22} {result.TeamCode,-4} {result.ResultText}");
+    }
+
+    if (race.FastestLap is not null)
+    {
+        Console.WriteLine();
+        Console.WriteLine(
+            $"Meilleur tour : #{race.FastestLap.CarNumber} {race.FastestLap.DriverName} ({race.FastestLap.TeamCode}) - {race.FastestLap.LapTime}");
+    }
+
+    Console.WriteLine();
+    Console.WriteLine($"Essais : {race.PracticeResults.Count} pilotes | Grille : {race.Grid.Count} pilotes");
+}
+catch (Exception exception)
+{
+    Console.Error.WriteLine($"Erreur d'import : {exception.Message}");
+    Environment.ExitCode = 1;
+}
