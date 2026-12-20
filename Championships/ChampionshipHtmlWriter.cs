@@ -112,10 +112,10 @@ public sealed class ChampionshipHtmlWriter
 
             foreach (var group in raceResultsByConstructor)
             {
-                // A constructor scores only its two best-placed cars in each race.
+                // Only the best-placed car of each constructor scores in a race.
                 var points = group
                     .OrderBy(result => result.Position)
-                    .Take(2)
+                    .Take(1)
                     .Sum(result => pointsByPosition.GetValueOrDefault(result.Position));
 
                 pointsByConstructor[group.Key] = pointsByConstructor.GetValueOrDefault(group.Key) + points;
