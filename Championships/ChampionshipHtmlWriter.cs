@@ -168,10 +168,7 @@ public sealed class ChampionshipHtmlWriter
                 }
                 else
                 {
-                    var positionLabel = result.Position == 1
-                        ? "1re place"
-                        : $"{result.Position}e place";
-                    html.AppendLine($"<td class=\"race-cell\"><span>{result.Points.ToString(CultureInfo.InvariantCulture)}</span><span class=\"race-tooltip\">Position : {positionLabel}</span></td>");
+                    html.AppendLine($"<td class=\"race-cell\"><span>{result.Points.ToString(CultureInfo.InvariantCulture)}</span><span class=\"race-tooltip\">P {result.Position}</span></td>");
                 }
             }
 
@@ -354,8 +351,8 @@ td.total{font-weight:bold;color:var(--green-dark);background:#e4ddcb}
 td.race-cell{position:relative;cursor:help}
 .race-tooltip{
     position:absolute;
-    left:50%;
-    bottom:calc(100% + 7px);
+    left:calc(100% + 7px);
+    top:50%;
     z-index:20;
     padding:6px 10px;
     color:#f7f1e5;
@@ -367,7 +364,7 @@ td.race-cell{position:relative;cursor:help}
     white-space:nowrap;
     opacity:0;
     visibility:hidden;
-    transform:translate(-50%,4px);
+    transform:translate(4px,-50%);
     transition:opacity .15s ease,transform .15s ease,visibility .15s;
     pointer-events:none;
 }
@@ -375,7 +372,7 @@ td.race-cell:hover .race-tooltip,
 td.race-cell:focus-within .race-tooltip{
     opacity:1;
     visibility:visible;
-    transform:translate(-50%,0);
+    transform:translate(0,-50%);
 }
 .note{
     margin:18px 0;
