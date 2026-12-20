@@ -162,7 +162,17 @@ public sealed class ChampionshipHtmlWriter
             foreach (var race in races)
             {
                 var result = driver.Results.FirstOrDefault(item => item.RaceNumber == race.Number);
-                html.AppendLine($"<td>{(result == default ? "–" : result.Points.ToString(CultureInfo.InvariantCulture))}</td>");
+                if (result == default)
+                {
+                    html.AppendLine("<td>–</td>");
+                }
+                else
+                {
+                    var positionLabel = result.Position == 1
+                        ? "1re place"
+                        : $"{result.Position}e place";
+                    html.AppendLine($"<td class=\"race-cell\"><span>{result.Points.ToString(CultureInfo.InvariantCulture)}</span><span class=\"race-tooltip\">Position : {positionLabel}</span></td>");
+                }
             }
 
             html.AppendLine($"<td class=\"total\">{driver.TotalPoints}</td>");
@@ -341,6 +351,32 @@ tbody tr:nth-child(even){background:#eee7d9}
 tbody tr:hover{background:#e5dcc9}
 td.driver,th.driver{text-align:left}
 td.total{font-weight:bold;color:var(--green-dark);background:#e4ddcb}
+td.race-cell{position:relative;cursor:help}
+.race-tooltip{
+    position:absolute;
+    left:50%;
+    bottom:calc(100% + 7px);
+    z-index:20;
+    padding:6px 10px;
+    color:#f7f1e5;
+    background:var(--green-dark);
+    border:1px solid var(--gold);
+    border-radius:3px;
+    box-shadow:0 3px 9px rgba(0,0,0,.22);
+    font:12px/1.3 Arial,sans-serif;
+    white-space:nowrap;
+    opacity:0;
+    visibility:hidden;
+    transform:translate(-50%,4px);
+    transition:opacity .15s ease,transform .15s ease,visibility .15s;
+    pointer-events:none;
+}
+td.race-cell:hover .race-tooltip,
+td.race-cell:focus-within .race-tooltip{
+    opacity:1;
+    visibility:visible;
+    transform:translate(-50%,0);
+}
 .note{
     margin:18px 0;
     padding:10px 14px;
