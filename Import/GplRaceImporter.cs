@@ -49,7 +49,8 @@ public sealed class GplRaceImporter
         {
             var caption = CleanText(table.SelectSingleNode("./caption")?.InnerText);
 
-            if (caption.Equals("Practice", StringComparison.OrdinalIgnoreCase))
+            if (caption.Equals("Practice", StringComparison.OrdinalIgnoreCase) ||
+                caption.Equals("Practice results", StringComparison.OrdinalIgnoreCase))
                 ReadPractice(table, race);
             else if (caption.Equals("Provisional Grid", StringComparison.OrdinalIgnoreCase))
                 ReadGrid(table, race);
@@ -209,7 +210,7 @@ public sealed class GplRaceImporter
                 continue;
             }
 
-            var qualifyingTime = race.Grid
+            var qualifyingTime = race.PracticeResults
                 .FirstOrDefault(entry => entry.CarNumber == carNumber)
                 ?.LapTime;
 
