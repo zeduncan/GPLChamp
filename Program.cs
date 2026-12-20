@@ -1,6 +1,24 @@
+using GPLChamp.Championships;
 using GPLChamp.Import;
 
-Console.WriteLine("GPLChamp - Import d'un export HTML Grand Prix Legends");
+Console.WriteLine("GPLChamp - Gestion des championnats Grand Prix Legends");
+Console.WriteLine();
+
+string championshipDirectory;
+
+try
+{
+    championshipDirectory = new ChampionshipManager().SelectOrCreate();
+    Console.WriteLine();
+    Console.WriteLine($"Championnat sélectionné : {Path.GetFileName(championshipDirectory)}");
+}
+catch (Exception exception)
+{
+    Console.Error.WriteLine($"Erreur de sélection du championnat : {exception.Message}");
+    Environment.ExitCode = 1;
+    return;
+}
+
 Console.WriteLine();
 var lastPathFile = Path.Combine(Environment.CurrentDirectory, "last-export-path.txt");
 
