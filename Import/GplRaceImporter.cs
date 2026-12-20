@@ -44,7 +44,7 @@ public sealed class GplRaceImporter
 
         ReadHeader(html, race);
 
-        var tables = html.DocumentNode.SelectNodes("//table") ?? [];
+        var tables = html.DocumentNode.SelectNodes("//table")?.ToList() ?? [];
         foreach (var table in tables)
         {
             var caption = CleanText(table.SelectSingleNode("./caption")?.InnerText);
