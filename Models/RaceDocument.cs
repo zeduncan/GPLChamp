@@ -11,9 +11,9 @@ public sealed class RaceDocument
     public DateOnly? RaceDate { get; set; }
     public string? RaceLength { get; set; }
 
-    public List<PracticeResult> PracticeResults { get; } = [];
-    public List<GridEntry> Grid { get; } = [];
-    public List<RaceResult> Results { get; } = [];
+    public List<PracticeResult> PracticeResults { get; set; } = [];
+    public List<GridEntry> Grid { get; set; } = [];
+    public List<RaceResult> Results { get; set; } = [];
     public FastestLap? FastestLap { get; set; }
 }
 
