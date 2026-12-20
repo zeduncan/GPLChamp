@@ -29,7 +29,6 @@ public sealed class ChampionshipManager
         Console.Write("Choix : ");
 
         var choice = Console.ReadLine()?.Trim();
-
         var directory = choice switch
         {
             "1" => CreateChampionship(),
@@ -54,28 +53,38 @@ public sealed class ChampionshipManager
         var nextNumber = existingFiles
             .Select(Path.GetFileName)
             .Select(name => name!.Split('-', 3))
-            .Where(parts => parts.Length >= 2 &&
-                            int.TryParse(parts[1], out _))
+            .Where(parts => parts.Length >= 2 && int.TryParse(parts[1], out _))
             .Select(parts => int.Parse(parts[1]))
             .DefaultIfEmpty(0)
             .Max() + 1;
 
-        var trackSlug = MakeFileNamePart(race.TrackName);
-        var fileName = $"race-{nextNumber:D3}-{trackSlug}.json";
+        var fileName = $"race-{nextNumber:D3}-{MakeFileNamePart(race.TrackName)}.json";
         var filePath = Path.Combine(championshipDirectory, fileName);
-
         var championshipRace = new ChampionshipRace(nextNumber, DateTime.Now, race);
-        var json = JsonSerializer.Serialize(championshipRace, _jsonOptions);
-        File.WriteAllText(filePath, json);
-
+        File.WriteAllText(filePath, JsonSerializer.Serialize(championshipRace, _jsonOptions));
         return filePath;
+    }
+
+    public List<ChampionshipRace> LoadRaces(string championshipDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(championshipDirectory);
+
+        var races = new List<ChampionshipRace>();
+        foreach (var filePath in Directory.GetFiles(championshipDirectory, "race-*.json"))
+        {
+            var json = File.ReadAllText(filePath);
+            var race = JsonSerializer.Deserialize<ChampionshipRace>(json);
+            if (race is not null)
+                races.Add(race);
+        }
+
+        return races.OrderBy(race => race.Number).ToList();
     }
 
     private string CreateChampionship()
     {
         Console.Write("Nom du nouveau championnat : ");
         var name = Console.ReadLine()?.Trim();
-
         if (string.IsNullOrWhiteSpace(name))
             throw new InvalidOperationException("Le nom du championnat est obligatoire.");
 
@@ -84,22 +93,19 @@ public sealed class ChampionshipManager
         Directory.CreateDirectory(directory);
 
         var info = new ChampionshipInfo(name, DateTime.Now);
-        var json = JsonSerializer.Serialize(info, _jsonOptions);
-        File.WriteAllText(Path.Combine(directory, "championship.json"), json);
-
+        File.WriteAllText(Path.Combine(directory, "championship.json"),
+            JsonSerializer.Serialize(info, _jsonOptions));
         return directory;
     }
 
     private string SelectChampionship()
     {
         var championships = GetChampionships();
-
         if (championships.Count == 0)
             throw new InvalidOperationException("Aucun championnat existant.");
 
         Console.WriteLine();
         Console.WriteLine("Championnats disponibles :");
-
         for (var i = 0; i < championships.Count; i++)
             Console.WriteLine($"  {i + 1} - {championships[i].Info.Name}");
 
@@ -130,7 +136,6 @@ public sealed class ChampionshipManager
     private List<(string Directory, ChampionshipInfo Info)> GetChampionships()
     {
         var result = new List<(string Directory, ChampionshipInfo Info)>();
-
         foreach (var directory in Directory.GetDirectories(_rootDirectory))
         {
             var file = Path.Combine(directory, "championship.json");
@@ -155,18 +160,14 @@ public sealed class ChampionshipManager
     private string MakeUniqueFolderName(string name)
     {
         var invalid = Path.GetInvalidFileNameChars();
-        var slug = new string(name
-            .Trim()
-            .Select(c => invalid.Contains(c) || c == ' ' ? '-' : c)
-            .ToArray())
-            .Trim('-');
+        var slug = new string(name.Trim()
+            .Select(c => invalid.Contains(c) || c == ' ' ? '-' : c).ToArray()).Trim('-');
 
         if (string.IsNullOrWhiteSpace(slug))
             slug = "Championship";
 
         var candidate = slug;
         var suffix = 2;
-
         while (Directory.Exists(Path.Combine(_rootDirectory, candidate)))
             candidate = $"{slug}-{suffix++}";
 
@@ -176,12 +177,8 @@ public sealed class ChampionshipManager
     private static string MakeFileNamePart(string value)
     {
         var invalid = Path.GetInvalidFileNameChars();
-        var slug = new string(value
-            .Trim()
-            .Select(c => invalid.Contains(c) || char.IsWhiteSpace(c) ? '-' : c)
-            .ToArray())
-            .Trim('-');
-
+        var slug = new string(value.Trim()
+            .Select(c => invalid.Contains(c) || char.IsWhiteSpace(c) ? '-' : c).ToArray()).Trim('-');
         return string.IsNullOrWhiteSpace(slug) ? "circuit" : slug;
     }
 }
