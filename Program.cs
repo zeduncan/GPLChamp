@@ -5,10 +5,11 @@ Console.WriteLine("GPLChamp - Gestion des championnats Grand Prix Legends");
 Console.WriteLine();
 
 string championshipDirectory;
+var championshipManager = new ChampionshipManager();
 
 try
 {
-    championshipDirectory = new ChampionshipManager().SelectOrCreate();
+    championshipDirectory = championshipManager.SelectOrCreate();
     Console.WriteLine();
     Console.WriteLine($"Championnat sélectionné : {Path.GetFileName(championshipDirectory)}");
 }
@@ -58,8 +59,10 @@ if (!string.IsNullOrWhiteSpace(inputPath))
 try
 {
     var race = new GplRaceImporter().Import(filePath);
+    var savedRacePath = championshipManager.SaveRace(championshipDirectory, race);
 
     Console.WriteLine();
+    Console.WriteLine($"Course enregistrée : {Path.GetFileName(savedRacePath)}");
     Console.WriteLine($"Circuit       : {race.TrackName}");
     Console.WriteLine($"Session       : {race.SessionName}");
     Console.WriteLine($"Date          : {race.RaceDate?.ToString("dd/MM/yyyy") ?? "inconnue"}");
@@ -91,6 +94,6 @@ try
 }
 catch (Exception exception)
 {
-    Console.Error.WriteLine($"Erreur d'import : {exception.Message}");
+    Console.Error.WriteLine($"Erreur d'import ou d'enregistrement : {exception.Message}");
     Environment.ExitCode = 1;
 }
