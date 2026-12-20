@@ -37,11 +37,13 @@ try
 
     Console.WriteLine("Classement officiel");
     Console.WriteLine("-------------------");
+    Console.WriteLine($"{"Pos.",4} {"N°",4} {"Pilote",-22} {"Éq.",-4} {"Qualif.",-10} Résultat");
+    Console.WriteLine(new string('-', 76));
 
     foreach (var result in race.Results)
     {
         Console.WriteLine(
-            $"{result.Position,2}. #{result.CarNumber,-3} {result.DriverName,-22} {result.TeamCode,-4} {result.ResultText}");
+            $"{result.Position,4} {result.CarNumber,4} {result.DriverName,-22} {result.TeamCode,-4} {result.QualifyingTime ?? "-", -10} {result.ResultText}");
     }
 
     if (race.FastestLap is not null)
