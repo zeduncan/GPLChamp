@@ -37,7 +37,10 @@ public sealed record RaceResult(
     int CarNumber,
     string DriverName,
     string TeamCode,
-    string ResultText);
+    string ResultText)
+{
+    public string? QualifyingTime { get; init; }
+}
 
 public sealed record FastestLap(
     int CarNumber,
