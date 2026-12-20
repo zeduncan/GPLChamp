@@ -19,6 +19,7 @@ public sealed class ChampionshipHtmlWriter
         var orderedRaces = races.OrderBy(item => item.Number).ToList();
         var pointsByPosition = LoadPointsTable();
         var standings = BuildStandings(orderedRaces, pointsByPosition);
+        var constructorStandings = BuildConstructorStandings(orderedRaces, pointsByPosition);
 
         foreach (var race in orderedRaces)
         {
@@ -30,7 +31,7 @@ public sealed class ChampionshipHtmlWriter
         }
 
         var html = BuildChampionshipHtml(
-            Path.GetFileName(championshipDirectory), orderedRaces, standings, pointsByPosition);
+            Path.GetFileName(championshipDirectory), orderedRaces, standings, constructorStandings, pointsByPosition);
         var outputPath = Path.Combine(championshipDirectory, "Championship.html");
         File.WriteAllText(outputPath, html, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         return outputPath;
@@ -79,7 +80,7 @@ public sealed class ChampionshipHtmlWriter
 
                 if (!drivers.TryGetValue(result.DriverName, out var standing))
                 {
-                    standing = new DriverStanding(result.DriverName);
+                    standing = new DriverStanding(result.DriverName, result.TeamCode);
                     drivers.Add(result.DriverName, standing);
                 }
 
@@ -94,6 +95,22 @@ public sealed class ChampionshipHtmlWriter
             .OrderBy(item => item, Comparer<DriverStanding>.Create((a, b) =>
                 CompareSportingStandings(a, b, pointsByPosition)))
             .ThenBy(item => item.DriverName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    private static List<ConstructorStanding> BuildConstructorStandings(
+        IReadOnlyList<ChampionshipRace> races,
+        IReadOnlyDictionary<int, int> pointsByPosition)
+    {
+        return races
+            .SelectMany(race => race.Race.Results)
+            .Where(result => !string.IsNullOrWhiteSpace(result.TeamCode))
+            .GroupBy(result => result.TeamCode.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(group => new ConstructorStanding(
+                group.Key,
+                group.Sum(result => pointsByPosition.GetValueOrDefault(result.Position))))
+            .OrderByDescending(item => item.TotalPoints)
+            .ThenBy(item => item.TeamCode, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
 
@@ -125,6 +142,7 @@ public sealed class ChampionshipHtmlWriter
         string championshipName,
         IReadOnlyList<ChampionshipRace> races,
         IReadOnlyList<DriverStanding> standings,
+        IReadOnlyList<ConstructorStanding> constructorStandings,
         IReadOnlyDictionary<int, int> pointsByPosition)
     {
         var html = new StringBuilder();
@@ -134,7 +152,7 @@ public sealed class ChampionshipHtmlWriter
         html.AppendLine(CommonStyles);
         html.AppendLine("</head><body>");
         html.AppendLine($"<h1>{Encode(championshipName)}</h1>");
-        html.AppendLine("<table><thead><tr><th>Pos.</th><th class=\"driver\">Pilote</th>");
+        html.AppendLine("<table><thead><tr><th>Pos.</th><th class=\"driver\">Pilote</th><th>Voiture</th>");
 
         foreach (var race in races)
         {
@@ -155,6 +173,7 @@ public sealed class ChampionshipHtmlWriter
             html.AppendLine("<tr>");
             html.AppendLine($"<td>{currentRank}</td>");
             html.AppendLine($"<td class=\"driver\">{Encode(driver.DriverName)}</td>");
+            html.AppendLine($"<td>{Encode(driver.TeamCode)}</td>");
 
             foreach (var race in races)
             {
@@ -174,6 +193,14 @@ public sealed class ChampionshipHtmlWriter
             previous = driver;
         }
 
+        html.AppendLine("</tbody></table>");
+        html.AppendLine("<h2>Classement des constructeurs</h2>");
+        html.AppendLine("<table><thead><tr><th>Pos.</th><th class=\"driver\">Constructeur</th><th>Points</th></tr></thead><tbody>");
+        for (var index = 0; index < constructorStandings.Count; index++)
+        {
+            var constructor = constructorStandings[index];
+            html.AppendLine($"<tr><td>{index + 1}</td><td class=\"driver\">{Encode(constructor.TeamCode)}</td><td class=\"total\">{constructor.TotalPoints}</td></tr>");
+        }
         html.AppendLine("</tbody></table>");
         html.AppendLine("<script>document.querySelectorAll('.race-cell').forEach(cell => { const tooltip = cell.querySelector('.race-tooltip'); cell.addEventListener('mousemove', event => { tooltip.style.left = (event.clientX + 12) + 'px'; tooltip.style.top = (event.clientY + 12) + 'px'; }); });</script>");
         html.AppendLine("<p class=\"note\">Les égalités sont départagées par le nombre de places obtenues : d'abord les places ayant rapporté des points, puis toutes les places en cas d'égalité persistante.</p>");
@@ -406,10 +433,13 @@ td.race-cell:focus-within .race-tooltip{
 </style>
 """;
 
-    private sealed class DriverStanding(string driverName)
+    private sealed class DriverStanding(string driverName, string teamCode)
     {
         public string DriverName { get; } = driverName;
+        public string TeamCode { get; } = teamCode;
         public List<(int RaceNumber, int Position, int Points)> Results { get; } = [];
         public int TotalPoints { get; set; }
     }
+
+    private sealed record ConstructorStanding(string TeamCode, int TotalPoints);
 }
