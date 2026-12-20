@@ -13,10 +13,10 @@ namespace GPLChamp.Import;
 public sealed class GplRaceImporter
 {
     private static readonly Regex RaceLengthPattern =
-        new(@"Race\s*Length\s*:\s*(.+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"Race\\s*Length\\s*:\\s*(.+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex GridCellPattern =
-        new(@"^#(?<car>\d+)\s*\((?<position>\d+)\)$", RegexOptions.Compiled);
+        new(@"^#(?<car>\\d+)\\s*\\((?<position>\\d+)\\)$", RegexOptions.Compiled);
 
     public RaceDocument Import(string filePath)
     {
@@ -209,12 +209,19 @@ public sealed class GplRaceImporter
                 continue;
             }
 
+            var qualifyingTime = race.Grid
+                .FirstOrDefault(entry => entry.CarNumber == carNumber)
+                ?.LapTime;
+
             race.Results.Add(new RaceResult(
                 positionOrBlank,
                 carNumber,
                 CellText(cells[2]),
                 CellText(cells[3]),
-                CellText(cells[4])));
+                CellText(cells[4]))
+            {
+                QualifyingTime = qualifyingTime
+            });
         }
     }
 
@@ -231,7 +238,7 @@ public sealed class GplRaceImporter
         if (string.IsNullOrWhiteSpace(value))
             return "";
 
-        return Regex.Replace(HtmlEntity.DeEntitize(value), @"\s+", " ").Trim();
+        return Regex.Replace(HtmlEntity.DeEntitize(value), @"\\s+", " ").Trim();
     }
 
     private static List<string> GetLines(HtmlNode? node)
