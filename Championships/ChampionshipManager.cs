@@ -1,8 +1,10 @@
 using System.Text.Json;
+using GPLChamp.Models;
 
 namespace GPLChamp.Championships;
 
 public sealed record ChampionshipInfo(string Name, DateTime CreatedAt);
+public sealed record ChampionshipRace(int Number, DateTime ImportedAt, RaceDocument Race);
 
 public sealed class ChampionshipManager
 {
@@ -41,6 +43,32 @@ public sealed class ChampionshipManager
 
         File.WriteAllText(_lastChampionshipFile, Path.GetFileName(directory));
         return directory;
+    }
+
+    public string SaveRace(string championshipDirectory, RaceDocument race)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(championshipDirectory);
+        ArgumentNullException.ThrowIfNull(race);
+
+        var existingFiles = Directory.GetFiles(championshipDirectory, "race-*.json");
+        var nextNumber = existingFiles
+            .Select(Path.GetFileName)
+            .Select(name => name!.Split('-', 3))
+            .Where(parts => parts.Length >= 2 &&
+                            int.TryParse(parts[1], out _))
+            .Select(parts => int.Parse(parts[1]))
+            .DefaultIfEmpty(0)
+            .Max() + 1;
+
+        var trackSlug = MakeFileNamePart(race.TrackName);
+        var fileName = $"race-{nextNumber:D3}-{trackSlug}.json";
+        var filePath = Path.Combine(championshipDirectory, fileName);
+
+        var championshipRace = new ChampionshipRace(nextNumber, DateTime.Now, race);
+        var json = JsonSerializer.Serialize(championshipRace, _jsonOptions);
+        File.WriteAllText(filePath, json);
+
+        return filePath;
     }
 
     private string CreateChampionship()
@@ -143,5 +171,17 @@ public sealed class ChampionshipManager
             candidate = $"{slug}-{suffix++}";
 
         return candidate;
+    }
+
+    private static string MakeFileNamePart(string value)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var slug = new string(value
+            .Trim()
+            .Select(c => invalid.Contains(c) || char.IsWhiteSpace(c) ? '-' : c)
+            .ToArray())
+            .Trim('-');
+
+        return string.IsNullOrWhiteSpace(slug) ? "circuit" : slug;
     }
 }
