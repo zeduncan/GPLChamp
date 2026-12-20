@@ -91,11 +91,8 @@ public sealed class ChampionshipHtmlWriter
             standing.TotalPoints = standing.Results.Sum(result => result.Points);
 
         return drivers.Values
-            .OrderByDescending(item => item.TotalPoints)
-            .ThenBy(item => item, Comparer<DriverStanding>.Create((a, b) =>
-                CompareCountback(a, b, pointsByPosition, scoringResultsOnly: true)))
-            .ThenBy(item => item, Comparer<DriverStanding>.Create((a, b) =>
-                CompareCountback(a, b, pointsByPosition, scoringResultsOnly: false)))
+            .OrderBy(item => item, Comparer<DriverStanding>.Create((a, b) =>
+                CompareSportingStandings(a, b, pointsByPosition)))
             .ThenBy(item => item.DriverName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
@@ -192,6 +189,13 @@ public sealed class ChampionshipHtmlWriter
         var pointsComparison = second.TotalPoints.CompareTo(first.TotalPoints);
         if (pointsComparison != 0)
             return pointsComparison;
+
+        if (first.TotalPoints == 0)
+        {
+            var firstPositionSum = first.Results.Sum(result => result.Position);
+            var secondPositionSum = second.Results.Sum(result => result.Position);
+            return firstPositionSum.CompareTo(secondPositionSum);
+        }
 
         var scoredComparison = CompareCountback(first, second, pointsByPosition, scoringResultsOnly: true);
         if (scoredComparison != 0)
