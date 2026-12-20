@@ -256,19 +256,117 @@ public sealed class ChampionshipHtmlWriter
 
     private const string CommonStyles = """
 <style>
-body{font-family:Arial,sans-serif;margin:32px;color:#222;background:#f5f6f8}
-h1{margin-bottom:24px}
-h2{margin-top:30px}
-table{border-collapse:collapse;background:white;width:100%;font-size:14px;margin-bottom:20px}
-th,td{border:1px solid #d5d9df;padding:8px 10px;text-align:center;white-space:nowrap}
-th{background:#26384a;color:white}
-th a{color:white}
+:root{
+    color-scheme:light;
+    --paper:#eee5d2;
+    --paper-light:#f7f1e5;
+    --ink:#29271f;
+    --muted:#756d5d;
+    --green:#234536;
+    --green-dark:#172f25;
+    --red:#8b3c32;
+    --gold:#b18a4d;
+    --rule:#c9bda6;
+}
+*{box-sizing:border-box}
+body{
+    max-width:1400px;
+    margin:36px auto;
+    padding:30px 34px;
+    color:var(--ink);
+    background:
+        repeating-linear-gradient(0deg,rgba(100,75,35,.018) 0,rgba(100,75,35,.018) 1px,transparent 1px,transparent 4px),
+        var(--paper);
+    border-top:7px solid var(--green);
+    border-bottom:3px solid var(--gold);
+    font-family:Georgia,"Times New Roman",serif;
+    line-height:1.5;
+}
+h1{
+    margin:0 0 28px;
+    padding:0 0 14px;
+    color:var(--green-dark);
+    border-bottom:2px solid var(--gold);
+    font-size:clamp(28px,4vw,40px);
+    font-weight:normal;
+    letter-spacing:.045em;
+    text-transform:uppercase;
+}
+h1:after{
+    content:"GRAND PRIX LEGENDS  •  MOTOR RACING";
+    display:block;
+    margin-top:7px;
+    color:var(--muted);
+    font: bold 10px/1.4 Arial,sans-serif;
+    letter-spacing:.2em;
+}
+h2{
+    margin:32px 0 12px;
+    padding-bottom:6px;
+    color:var(--green);
+    border-bottom:1px solid var(--rule);
+    font-size:21px;
+    font-weight:normal;
+}
+a{color:var(--red);text-decoration:none}
+a:hover{text-decoration:underline;color:var(--green)}
+body>p:first-child{margin:0 0 20px;font: bold 12px Arial,sans-serif;letter-spacing:.04em}
+table{
+    width:100%;
+    margin:0 0 24px;
+    border-collapse:collapse;
+    background:var(--paper-light);
+    font:13px/1.4 Arial,sans-serif;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 2px 7px rgba(48,38,22,.08);
+}
+th,td{
+    padding:9px 11px;
+    border-bottom:1px solid #d9cfbc;
+    text-align:center;
+    white-space:nowrap;
+}
+th{
+    color:#f7f1e5;
+    background:var(--green);
+    border-color:var(--green-dark);
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+}
+th a{color:#f7f1e5}
+th a:hover{color:#e4c78e}
+td{color:#38352d}
+tbody tr:nth-child(even){background:#eee7d9}
+tbody tr:hover{background:#e5dcc9}
 td.driver,th.driver{text-align:left}
-td.total{font-weight:bold;background:#edf1f5}
-tr:nth-child(even){background:#f7f8fa}
-.note{color:#555;font-size:13px;margin-top:16px}
-.metadata{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}
-.metadata dt{font-weight:bold}.metadata dd{margin:0}
+td.total{font-weight:bold;color:var(--green-dark);background:#e4ddcb}
+.note{
+    margin:18px 0;
+    padding:10px 14px;
+    color:var(--muted);
+    background:rgba(255,255,255,.28);
+    border-left:3px solid var(--gold);
+    font:12px/1.6 Arial,sans-serif;
+}
+.metadata{
+    display:grid;
+    grid-template-columns:max-content 1fr;
+    gap:6px 16px;
+    margin:0 0 24px;
+    padding:15px 18px;
+    background:rgba(255,255,255,.3);
+    border:1px solid var(--rule);
+    font:13px Arial,sans-serif;
+}
+.metadata dt{color:var(--green);font-weight:bold}
+.metadata dd{margin:0}
+@media(max-width:700px){
+    body{margin:0;padding:20px 12px}
+    table{font-size:12px}
+    th,td{padding:7px 8px}
+    body{overflow-x:auto}
+}
 </style>
 """;
 
