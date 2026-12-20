@@ -2,18 +2,30 @@ using GPLChamp.Import;
 
 Console.WriteLine("GPLChamp - Import d'un export HTML Grand Prix Legends");
 Console.WriteLine();
-Console.Write("Chemin du fichier export HTML : ");
+var lastPathFile = Path.Combine(Environment.CurrentDirectory, "last-export-path.txt");
+
+Console.Write("Chemin du fichier export HTML (Entrée pour reprendre le précédent) : ");
 
 var inputPath = Console.ReadLine()?.Trim().Trim('"');
+string? filePath;
 
 if (string.IsNullOrWhiteSpace(inputPath))
 {
-    Console.Error.WriteLine("Aucun fichier indiqué.");
-    Environment.ExitCode = 1;
-    return;
-}
+    filePath = File.Exists(lastPathFile)
+        ? File.ReadAllText(lastPathFile).Trim()
+        : null;
 
-var filePath = Path.GetFullPath(inputPath, Environment.CurrentDirectory);
+    if (string.IsNullOrWhiteSpace(filePath))
+    {
+        Console.Error.WriteLine("Aucun chemin précédent enregistré.");
+        Environment.ExitCode = 1;
+        return;
+    }
+}
+else
+{
+    filePath = Path.GetFullPath(inputPath, Environment.CurrentDirectory);
+}
 
 if (!File.Exists(filePath))
 {
@@ -21,6 +33,9 @@ if (!File.Exists(filePath))
     Environment.ExitCode = 1;
     return;
 }
+
+if (!string.IsNullOrWhiteSpace(inputPath))
+    File.WriteAllText(lastPathFile, filePath);
 
 try
 {
