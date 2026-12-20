@@ -102,13 +102,28 @@ public sealed class ChampionshipHtmlWriter
         IReadOnlyList<ChampionshipRace> races,
         IReadOnlyDictionary<int, int> pointsByPosition)
     {
-        return races
-            .SelectMany(race => race.Race.Results)
-            .Where(result => !string.IsNullOrWhiteSpace(result.TeamCode))
-            .GroupBy(result => result.TeamCode.Trim(), StringComparer.OrdinalIgnoreCase)
-            .Select(group => new ConstructorStanding(
-                group.Key,
-                group.Sum(result => pointsByPosition.GetValueOrDefault(result.Position))))
+        var pointsByConstructor = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var race in races)
+        {
+            var raceResultsByConstructor = race.Race.Results
+                .Where(result => !string.IsNullOrWhiteSpace(result.TeamCode))
+                .GroupBy(result => result.TeamCode.Trim(), StringComparer.OrdinalIgnoreCase);
+
+            foreach (var group in raceResultsByConstructor)
+            {
+                // A constructor scores only its two best-placed cars in each race.
+                var points = group
+                    .OrderBy(result => result.Position)
+                    .Take(2)
+                    .Sum(result => pointsByPosition.GetValueOrDefault(result.Position));
+
+                pointsByConstructor[group.Key] = pointsByConstructor.GetValueOrDefault(group.Key) + points;
+            }
+        }
+
+        return pointsByConstructor
+            .Select(item => new ConstructorStanding(item.Key, item.Value))
             .OrderByDescending(item => item.TotalPoints)
             .ThenBy(item => item.TeamCode, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
