@@ -91,9 +91,16 @@ try
 
     Console.WriteLine();
     Console.WriteLine($"Essais : {race.PracticeResults.Count} pilotes | Grille : {race.Grid.Count} pilotes");
+
+    var savedRaces = championshipManager.LoadRaces(championshipDirectory);
+    var championshipPath = new ChampionshipHtmlWriter().Generate(championshipDirectory, savedRaces);
+
+    Console.WriteLine();
+    Console.WriteLine($"Courses prises en compte : {savedRaces.Count}");
+    Console.WriteLine($"Classement championnat : {championshipPath}");
 }
 catch (Exception exception)
 {
-    Console.Error.WriteLine($"Erreur d'import ou d'enregistrement : {exception.Message}");
+    Console.Error.WriteLine($"Erreur d'import, d'enregistrement ou de calcul du championnat : {exception.Message}");
     Environment.ExitCode = 1;
 }
